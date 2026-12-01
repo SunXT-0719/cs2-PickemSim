@@ -150,18 +150,26 @@ def is_bo3(match_record):
     return wins >= 2 or losses >= 2
 
 
+def series_probability(team_a, team_b, is_stage3, probability_cache=None):
+    """Look up the applicable opening price or use the regular match model."""
+    use_bo3 = is_stage3 or is_bo3((team_a.wins, team_a.losses))
+    key = (team_a.code, team_b.code, use_bo3)
+    if probability_cache is not None:
+        if not team_a.opponents and (*key, "opening") in probability_cache:
+            return probability_cache[(*key, "opening")]
+        if key in probability_cache:
+            return probability_cache[key]
+    model = bo3_win_probability if use_bo3 else win_probability
+    probability = model(team_a.data, team_b.data, HEAD_TO_HEAD)
+    if probability_cache is not None:
+        probability_cache[key] = probability
+    return probability
+
+
 def simulate_match(team_a, team_b, stage_info, is_stage3=False, *, rng=None,
                    probability_cache=None):
     """Draw the winner using the series format for these teams' current record."""
-    use_bo3 = is_stage3 or is_bo3((team_a.wins, team_a.losses))
-    key = (team_a.code, team_b.code, use_bo3)
-    if probability_cache is not None and key in probability_cache:
-        probability = probability_cache[key]
-    else:
-        model = bo3_win_probability if use_bo3 else win_probability
-        probability = model(team_a.data, team_b.data, HEAD_TO_HEAD)
-        if probability_cache is not None:
-            probability_cache[key] = probability
+    probability = series_probability(team_a, team_b, is_stage3, probability_cache)
     if (rng or random).random() < probability:
         return team_a, team_b
     return team_b, team_a
@@ -180,8 +188,9 @@ def simulate_swiss_stage(teams_dict, stage_num, random_seed=None, *, rng=None,
                          probability_cache=None):
     """Return team records and the eight advancers in final Swiss seed order.
 
-    Reuse an RNG and an initially empty probability_cache across trials with the
-    same team data and model parameters. A single random_seed isolates a trial.
+    Reuse an RNG and probability_cache across trials with the same team data
+    and model parameters. Precomputed entries use (code_a, code_b, bo3) or
+    (code_a, code_b, bo3, "opening") keys. A single random_seed isolates a trial.
     """
     if stage_num not in (1, 2, 3):
         raise ValueError("Swiss stage must be 1, 2 or 3")
@@ -243,7 +252,7 @@ def score_pickem(picks, results):
 class StageSample:
     """Shared tournament outcomes for comparing cards against the same brackets."""
 
-    def __init__(self, teams_dict, stage_num, num_simulations):
+    def __init__(self, teams_dict, stage_num, num_simulations, match_probabilities=None):
         if num_simulations < 1:
             raise ValueError("The number of simulations must be positive")
         # One bit per (slot category, team). A card and a stage result use the
@@ -257,7 +266,7 @@ class StageSample:
                 hit_counts[key] = 0
 
         self.outcomes = []
-        probability_cache = {}
+        probability_cache = dict(match_probabilities or {})
         for _ in range(num_simulations):
             result = simulate_swiss_stage(teams_dict, stage_num, probability_cache=probability_cache)
             outcome = 0
@@ -306,6 +315,7 @@ class StageSample:
         }
 
 
-def monte_carlo_simulate(teams_dict, stage_num, picks, num_simulations=10000):
+def monte_carlo_simulate(teams_dict, stage_num, picks, num_simulations=10000,
+                         match_probabilities=None):
     """Simulate one stage and evaluate a card, including category-specific accuracy."""
-    return StageSample(teams_dict, stage_num, num_simulations).evaluate(picks)
+    return StageSample(teams_dict, stage_num, num_simulations, match_probabilities).evaluate(picks)

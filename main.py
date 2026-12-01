@@ -6,11 +6,13 @@ import heapq
 import itertools
 import random
 
-from config import TEAMS, HEAD_TO_HEAD, STAGE1, STAGE2, STAGE3, pickem_filter, SIM as _SIM
+from config import TEAMS, STAGE1, STAGE2, STAGE3, pickem_filter, SIM as _SIM
+from stage3_snapshot import load_stage3_forecast
 from swiss_simulator import (
-    StageSample, TeamState, generate_round_matches, simulate_swiss_stage, monte_carlo_simulate,
+    StageSample, TeamState, generate_round_matches, series_probability, simulate_swiss_stage,
+    monte_carlo_simulate,
 )
-from win_probability import composite_strength, match_win_probability
+from win_probability import composite_strength
 
 
 # ── Simulation defaults ───────────────────────────────────────────
@@ -49,18 +51,19 @@ def get_teams_for_stage(stage, use_actual_s1=True):
     return _build_pool(codes)
 
 
-def evaluate_pick(picks, teams_pool, stage_num, num_trials):
+def evaluate_pick(picks, teams_pool, stage_num, num_trials, match_probabilities=None):
     states = {c: TeamState(t) for c, t in teams_pool.items()}
-    return monte_carlo_simulate(states, stage_num, picks, num_simulations=num_trials)
+    return monte_carlo_simulate(states, stage_num, picks, num_trials, match_probabilities)
 
 
-def find_best_pickem(teams_pool, stage_num, num_team_sims, num_pick_sims, num_candidates):
+def find_best_pickem(teams_pool, stage_num, num_team_sims, num_pick_sims, num_candidates,
+                     match_probabilities=None):
     """Search plausible legal cards for P(score >= 5), then evaluate finalists on fresh draws."""
     if min(num_team_sims, num_pick_sims, num_candidates) < 1:
         raise ValueError("Trial and candidate counts must be positive")
     states = {code: TeamState(data) for code, data in teams_pool.items()}
     print(f"  Simulating {num_team_sims} tournaments to select cards...")
-    search = StageSample(states, stage_num, num_team_sims)
+    search = StageSample(states, stage_num, num_team_sims, match_probabilities)
     ordered = {
         category: sorted(teams_pool, key=lambda c: search.rates[category, c], reverse=True)
         for category in ("exact30", "advancers", "exact03")
@@ -93,7 +96,7 @@ def find_best_pickem(teams_pool, stage_num, num_team_sims, num_pick_sims, num_ca
     )
 
     print(f"  Evaluating the finalists on {num_pick_sims} independent tournaments...")
-    holdout = StageSample(states, stage_num, num_pick_sims)
+    holdout = StageSample(states, stage_num, num_pick_sims, match_probabilities)
     results = []
     for _, card in finalists:
         result = holdout.evaluate(card)
@@ -101,14 +104,14 @@ def find_best_pickem(teams_pool, stage_num, num_team_sims, num_pick_sims, num_ca
     return results, holdout.team_probabilities
 
 
-def show_round1(teams_pool, stage_num=1):
+def show_round1(teams_pool, stage_num=1, match_probabilities=None):
     """Display the opening opponents and win chances for this stage's match format."""
     states = [TeamState(team) for team in teams_pool.values()]
     matches, _ = generate_round_matches(states)
     bo3 = stage_num == 3
     print(f"\n  Round 1 matchups ({'BO3' if bo3 else 'BO1'})")
     for a, b in matches:
-        prob = match_win_probability(a.data, b.data, bo3, HEAD_TO_HEAD)
+        prob = series_probability(a, b, bo3, match_probabilities)
         print(f"    #{a.data['seed']:2} {a.name:<22} vs #{b.data['seed']:2} {b.name:<22} "
               f"  {a.name} {prob:.1%}")
 
@@ -194,12 +197,17 @@ Customize team strength: edit config.py, set rank_bias per team.
     parser.add_argument("--no-advancers", action="store_true",
                         help="For stage 2/3: simulate prior stages from scratch "
                              "(ignore configured qualifier lists)")
+    parser.add_argument("--stage3-snapshot", action="store_true",
+                        help="Use the December 1 pre-event ratings, fitted form and opening "
+                             "prices for the confirmed Stage 3 field")
     parser.add_argument("--seed", type=int, default=42,
                         help="Random seed for reproducibility (default: 42)")
     args = parser.parse_args()
 
     if min(args.sims, args.pick_sims, args.candidates) < 1:
         parser.error("--sims, --pick-sims and --candidates must be positive")
+    if args.stage3_snapshot and (args.stage != 3 or args.no_advancers):
+        parser.error("--stage3-snapshot requires --stage 3 with the confirmed qualifiers")
     random.seed(args.seed)
     use_actual = not args.no_advancers
 
@@ -211,6 +219,14 @@ Customize team strength: edit config.py, set rank_bias per team.
     # ── Build team pool ─────────────────────────────────────────
     print(f"\n  Building team pool...")
     teams_pool = get_teams_for_stage(args.stage, use_actual_s1=use_actual)
+    match_probabilities = None
+    if args.stage3_snapshot:
+        try:
+            teams_pool, match_probabilities = load_stage3_forecast(teams_pool)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print("  December 1 pre-event forecast: 50% current ratings, 50% fitted form; "
+              "five BO3 opening prices.")
 
     if args.stage > 1:
         configured = STAGE2 if args.stage == 2 else STAGE3
@@ -232,11 +248,11 @@ Customize team strength: edit config.py, set rank_bias per team.
               f" HLTV#{t['hltv_rank']} s={s:.4f}{bias_str}")
 
     # ── Verify Round 1 pairings ─────────────────────────────────
-    show_round1(teams_pool, args.stage)
+    show_round1(teams_pool, args.stage, match_probabilities)
 
     # ── Find optimal Pick'em ────────────────────────────────────
     top_results, probs = find_best_pickem(
-        teams_pool, args.stage, args.sims, args.pick_sims, args.candidates
+        teams_pool, args.stage, args.sims, args.pick_sims, args.candidates, match_probabilities
     )
 
     # ── Print results ───────────────────────────────────────────

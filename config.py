@@ -1,8 +1,8 @@
-"""PGL Major Singapore 2026 pre-event configuration.
+"""PGL Major Singapore 2026 event configuration.
 
 PGL event names, stage seeds and first-round schedule:
 https://www.pglesports.com/cs2/pgl-major-singapore-2026/
-Invitations and stage seed order use the November 2 Valve release:
+Direct invites are seeded using the November 2 Valve release:
 https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/live/2026/standings_global_2026_11_02.md
 
 For match strength, vrs and rating_vrs are the November 23 HLTV live VRS
@@ -60,10 +60,11 @@ STAGE1 = [
     "nip", "pv", "hero", "faze", "liqu", "ef", "100t", "9z",
     "m80", "den", "imp", "wc", "gosh", "fly", "cw", "lvg",
 ]
-# Set the eight Stage 1 qualifiers in published seed order when available.
-STAGE1_ADVANCERS = []
+# Qualifiers in final Swiss order, from the completed Singapore stages.
+STAGE1_ADVANCERS = ["fly", "nip", "liqu", "ef", "pv", "imp", "lvg", "100t"]
+STAGE2_ADVANCERS = ["fut", "g2", "nip", "one", "astr", "nemi", "100t", "navi"]
 STAGE2 = ["fut", "nemi", "g2", "one", "navi", "astr", "mong", "mibr"] + (STAGE1_ADVANCERS or [None] * 8)
-STAGE3 = ["mouz", "vita", "furi", "auro", "spir", "betb", "falc", "lega"] + [None] * 8
+STAGE3 = ["mouz", "vita", "furi", "auro", "spir", "betb", "falc", "lega"] + (STAGE2_ADVANCERS or [None] * 8)
 
 # 3. WIN PROBABILITY MODEL PARAMETERS
 # ═══════════════════════════════════════════════════════════════════

@@ -1,0 +1,312 @@
+{
+  "forecast_date": "2026-12-01",
+  "opening_odds_as_of_utc": "2026-12-01T14:37:00Z",
+  "sources": {
+    "prior_hltv": "https://www.hltv.org/ranking/teams/2026/november/23",
+    "prior_vrs": "https://www.hltv.org/valve-ranking/teams/2026/november/23",
+    "latest_hltv": "https://www.hltv.org/ranking/teams/2026/november/30",
+    "latest_vrs": "https://www.hltv.org/valve-ranking/teams/2026/december/1",
+    "stage_1": "https://news.pglesports.com/api/groupStageEndpoint?stage=1",
+    "stage_2": "https://news.pglesports.com/api/groupStageEndpoint?stage=2",
+    "stage_3": "https://news.pglesports.com/api/groupStageEndpoint?stage=3"
+  },
+  "form_fit": "Map log-odds offsets fitted to all 66 Stage 1 and 2 matches. BO1 results count as one map, BO3 results use maps won and lost. Starting at zero, 160 full-batch gradient steps of size 0.025 maximise map log likelihood with L2 penalty 2 * sum(form ** 2).",
+  "seeds": [
+    "mouz",
+    "vita",
+    "furi",
+    "auro",
+    "spir",
+    "betb",
+    "falc",
+    "lega",
+    "fut",
+    "g2",
+    "nip",
+    "one",
+    "astr",
+    "nemi",
+    "100t",
+    "navi"
+  ],
+  "teams": {
+    "mouz": {
+      "prior": {
+        "vrs": 1,
+        "rating_vrs": 1955,
+        "hltv_rank": 2,
+        "hltv_pts": 845
+      },
+      "latest": {
+        "vrs": 1,
+        "rating_vrs": 1958,
+        "hltv_rank": 2,
+        "hltv_pts": 829
+      },
+      "form": 0.0
+    },
+    "vita": {
+      "prior": {
+        "vrs": 3,
+        "rating_vrs": 1875,
+        "hltv_rank": 4,
+        "hltv_pts": 671
+      },
+      "latest": {
+        "vrs": 3,
+        "rating_vrs": 1869,
+        "hltv_rank": 4,
+        "hltv_pts": 667
+      },
+      "form": 0.0
+    },
+    "furi": {
+      "prior": {
+        "vrs": 2,
+        "rating_vrs": 1934,
+        "hltv_rank": 1,
+        "hltv_pts": 985
+      },
+      "latest": {
+        "vrs": 2,
+        "rating_vrs": 1938,
+        "hltv_rank": 1,
+        "hltv_pts": 1000
+      },
+      "form": 0.0
+    },
+    "auro": {
+      "prior": {
+        "vrs": 6,
+        "rating_vrs": 1799,
+        "hltv_rank": 6,
+        "hltv_pts": 437
+      },
+      "latest": {
+        "vrs": 6,
+        "rating_vrs": 1797,
+        "hltv_rank": 6,
+        "hltv_pts": 447
+      },
+      "form": 0.0
+    },
+    "spir": {
+      "prior": {
+        "vrs": 4,
+        "rating_vrs": 1852,
+        "hltv_rank": 3,
+        "hltv_pts": 720
+      },
+      "latest": {
+        "vrs": 4,
+        "rating_vrs": 1849,
+        "hltv_rank": 3,
+        "hltv_pts": 718
+      },
+      "form": 0.0
+    },
+    "betb": {
+      "prior": {
+        "vrs": 5,
+        "rating_vrs": 1842,
+        "hltv_rank": 7,
+        "hltv_pts": 381
+      },
+      "latest": {
+        "vrs": 5,
+        "rating_vrs": 1847,
+        "hltv_rank": 7,
+        "hltv_pts": 393
+      },
+      "form": 0.0
+    },
+    "falc": {
+      "prior": {
+        "vrs": 8,
+        "rating_vrs": 1756,
+        "hltv_rank": 5,
+        "hltv_pts": 457
+      },
+      "latest": {
+        "vrs": 8,
+        "rating_vrs": 1749,
+        "hltv_rank": 5,
+        "hltv_pts": 448
+      },
+      "form": 0.0
+    },
+    "lega": {
+      "prior": {
+        "vrs": 14,
+        "rating_vrs": 1567,
+        "hltv_rank": 15,
+        "hltv_pts": 148
+      },
+      "latest": {
+        "vrs": 15,
+        "rating_vrs": 1563,
+        "hltv_rank": 14,
+        "hltv_pts": 149
+      },
+      "form": 0.0
+    },
+    "fut": {
+      "prior": {
+        "vrs": 10,
+        "rating_vrs": 1623,
+        "hltv_rank": 11,
+        "hltv_pts": 224
+      },
+      "latest": {
+        "vrs": 10,
+        "rating_vrs": 1686,
+        "hltv_rank": 11,
+        "hltv_pts": 252
+      },
+      "form": 0.3223350743721907
+    },
+    "g2": {
+      "prior": {
+        "vrs": 12,
+        "rating_vrs": 1580,
+        "hltv_rank": 12,
+        "hltv_pts": 218
+      },
+      "latest": {
+        "vrs": 11,
+        "rating_vrs": 1644,
+        "hltv_rank": 12,
+        "hltv_pts": 234
+      },
+      "form": 0.36990679847011015
+    },
+    "nip": {
+      "prior": {
+        "vrs": 21,
+        "rating_vrs": 1475,
+        "hltv_rank": 22,
+        "hltv_pts": 77
+      },
+      "latest": {
+        "vrs": 14,
+        "rating_vrs": 1569,
+        "hltv_rank": 18,
+        "hltv_pts": 106
+      },
+      "form": 0.6179961075918672
+    },
+    "one": {
+      "prior": {
+        "vrs": 16,
+        "rating_vrs": 1521,
+        "hltv_rank": 14,
+        "hltv_pts": 150
+      },
+      "latest": {
+        "vrs": 13,
+        "rating_vrs": 1602,
+        "hltv_rank": 15,
+        "hltv_pts": 147
+      },
+      "form": 0.21905984066357426
+    },
+    "astr": {
+      "prior": {
+        "vrs": 19,
+        "rating_vrs": 1493,
+        "hltv_rank": 19,
+        "hltv_pts": 86
+      },
+      "latest": {
+        "vrs": 17,
+        "rating_vrs": 1552,
+        "hltv_rank": 21,
+        "hltv_pts": 87
+      },
+      "form": 0.2513243066896751
+    },
+    "nemi": {
+      "prior": {
+        "vrs": 11,
+        "rating_vrs": 1621,
+        "hltv_rank": 9,
+        "hltv_pts": 284
+      },
+      "latest": {
+        "vrs": 12,
+        "rating_vrs": 1627,
+        "hltv_rank": 10,
+        "hltv_pts": 280
+      },
+      "form": 0.0165852957995423
+    },
+    "100t": {
+      "prior": {
+        "vrs": 17,
+        "rating_vrs": 1517,
+        "hltv_rank": 33,
+        "hltv_pts": 49
+      },
+      "latest": {
+        "vrs": 18,
+        "rating_vrs": 1541,
+        "hltv_rank": 24,
+        "hltv_pts": 82
+      },
+      "form": 0.1684274910119965
+    },
+    "navi": {
+      "prior": {
+        "vrs": 7,
+        "rating_vrs": 1763,
+        "hltv_rank": 8,
+        "hltv_pts": 342
+      },
+      "latest": {
+        "vrs": 7,
+        "rating_vrs": 1757,
+        "hltv_rank": 8,
+        "hltv_pts": 340
+      },
+      "form": -0.06924272680221348
+    }
+  },
+  "opening_bookmaker": "SportsBetting",
+  "opening_series_odds": [
+    {
+      "a": "mouz",
+      "b": "fut",
+      "odds_a": 1.47,
+      "odds_b": 2.64,
+      "source": "https://cs2odds.com/matches/mouz-vs-fut-esports-2026-12-02"
+    },
+    {
+      "a": "vita",
+      "b": "g2",
+      "odds_a": 1.28,
+      "odds_b": 3.6,
+      "source": "https://cs2odds.com/matches/team-vitality-vs-g2-esports-2026-12-02"
+    },
+    {
+      "a": "betb",
+      "b": "nemi",
+      "odds_a": 1.58,
+      "odds_b": 2.35,
+      "source": "https://cs2odds.com/matches/betboom-vs-nemiga-2026-12-02"
+    },
+    {
+      "a": "spir",
+      "b": "astr",
+      "odds_a": 1.2,
+      "odds_b": 4.51,
+      "source": "https://cs2odds.com/matches/team-spirit-vs-astralis-2026-12-02"
+    },
+    {
+      "a": "falc",
+      "b": "100t",
+      "odds_a": 1.41,
+      "odds_b": 2.86,
+      "source": "https://cs2odds.com/matches/team-falcons-vs-100-thieves-2026-12-02"
+    }
+  ]
+}

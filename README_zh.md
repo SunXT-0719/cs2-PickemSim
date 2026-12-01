@@ -1,6 +1,6 @@
 # PGL 新加坡 Major 2026 Pick’Em 模拟器
 
-[English](README.md) · [第一阶段作业与概率](STAGE1_PICKEM_zh.md)
+[English](README.md) · [第一阶段作业与概率](STAGE1_PICKEM_zh.md) · [第三阶段作业与概率](STAGE3_PICKEM_zh.md)
 
 这个模拟器为 16 队瑞士轮挑选竞猜卡，目标是让十个位置至少猜对五个。每次试验都从首轮开始，上一场的胜负会改变下一场的对手。
 
@@ -11,7 +11,7 @@
 ```bash
 python3 main.py --stage 1
 python3 main.py --stage 1 --sims 50000 --pick-sims 100000 --candidates 4000 --seed 20261124
-python3 main.py --stage 2 --no-advancers
+python3 main.py --stage 3 --stage3-snapshot
 python3 win_probability.py
 python3 -m unittest discover -v
 ```
@@ -19,6 +19,7 @@ python3 -m unittest discover -v
 | 参数 | 用途 |
 | --- | --- |
 | `--stage {1,2,3}` | 指定瑞士轮阶段 |
+| `--stage3-snapshot` | 使用三阶段赛前排名、前两阶段状态和五场首轮报价评估实际参赛队伍 |
 | `--sims N` | 搜索用的模拟届数，默认 5,000 |
 | `--pick-sims N` | 独立评估前三套作业的模拟届数，默认 3,000 |
 | `--candidates N` | 参与整卡比较的组合数上限，默认 4,000 |
@@ -29,7 +30,7 @@ python3 -m unittest discover -v
 
 `config.py` 保存 32 支队伍、赛事种子、赛前实力数据、模型参数和选队过滤器。初始种子使用赛事采用的 11 月 2 日 VRS 顺序，实力估计使用 11 月 16 日 HLTV 世界排名和 11 月 23 日实时 VRS。PVISION 对应 HLTV 的 PARIVISION，GOSH 对应 BC.Game。[PGL 赛程](https://www.pglesports.com/cs2/pgl-major-singapore-2026/) · [HLTV 世界排名](https://www.hltv.org/ranking/teams/2026/november/16) · [实时 VRS](https://www.hltv.org/valve-ranking/teams/2026/november/23)
 
-`STAGE2` 和 `STAGE3` 的前八位是直邀队。上一阶段结束后，把八支晋级队按最终名次填进第 9–16 位。名单待定时，每次运行会先模拟出一套参赛阵容，随后显示的概率均以这套阵容为条件。
+`STAGE2` 和 `STAGE3` 的前八位是直邀队，第 9–16 位按上一阶段最终瑞士轮名次填入了实际晋级队。使用 `--no-advancers` 可以重新模拟前置阶段，并评估该次模拟阵容的选卡概率。[PGL 一阶段赛果](https://news.pglesports.com/api/groupStageEndpoint?stage=1) · [PGL 二阶段赛果](https://news.pglesports.com/api/groupStageEndpoint?stage=2)
 
 意向分 `rank_bias` 按排名位数微调实力，正值表示看好，官方种子与首轮对手固定。新加坡使用的分值与依据见[一阶段参考](STAGE1_PICKEM_zh.md)。`HEAD_TO_HEAD` 可录入两队的地图交手胜率，本次快照留空。需要限制某些选择时，可在配置中指定自己的 `pickem_filter(picks, teams)`。
 

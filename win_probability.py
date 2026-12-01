@@ -118,11 +118,14 @@ def bo3_win_probability(team_a, team_b, head_to_head=None):
     Probability of team_a beating team_b in a BO3.
     Applies BO3 upset factor per-map, then computes BO3 binomial.
     """
-    p_map = _base_map_prob(team_a, team_b)
-    p_map = _apply_upset(p_map, _M["upset_bo3"])
-
-    p_map = _adjust_for_history(p_map, team_a, team_b, head_to_head)
+    p_map = bo3_map_probability(team_a, team_b, head_to_head)
     return p_map * p_map + 2 * p_map * p_map * (1 - p_map)
+
+
+def bo3_map_probability(team_a, team_b, head_to_head=None):
+    """Per-map probability used to build the BO3 series estimate."""
+    p = _apply_upset(_base_map_prob(team_a, team_b), _M["upset_bo3"])
+    return _adjust_for_history(p, team_a, team_b, head_to_head)
 
 
 def match_win_probability(team_a, team_b, is_bo3=False, head_to_head=None):
